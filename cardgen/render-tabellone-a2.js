@@ -35,6 +35,9 @@ const BG_UNICO = path.join(UI, 'tabellone_percorso_v3.jpg');   // sfondo ricompo
 const BW = 602, BH = 580, HALF = 290;
 const SEAMS_X = [203, 399], SEAM_Y = 290;           // linee di taglio verticali (meta' delle sovrapposizioni di 14mm) e orizzontale
 const SHEET_DXS = [0, 196, 392], SHEET_DY = 283;     // dove inizia ciascuna colonna di fogli
+// RIFILO dei bordi esterni: tagliati i 7mm di ogni giunzione, le colonne esterne (203mm) sarebbero PIU' LARGHE del centro (196mm) e il tabellone
+// non si chiuderebbe a pacchetto. Si rifilano quindi il margine scuro esterno a sinistra e a destra (9mm: restano 194mm contro 196) e in alto (3mm).
+const TRIM = { left: 9, right: 9, top: 3 };
 const LEFT_END = 379;                                // il tabellone di prima finisce qui; da qui parte il percorso
 const SLOT = { x: [413.5, 480, 546.5], y0: 72, pitch: 90, w: 63.5, h: 88 };   // 15 caselle del percorso (centri colonna, mm)
 const P = { w: 63.5, h: 88 }, T = { w: 120, h: 70 };
@@ -186,6 +189,10 @@ function sheetHtml(col, row, label) {
   const cutY = row === 0 ? SEAM_Y : SEAM_Y - SHEET_DY;
   const dash = 'repeating-linear-gradient(%DIR%, rgba(235,235,235,.85) 0 1.2mm, transparent 1.2mm 2.4mm)';
   let cuts = `<div style="position:absolute; top:${cutY - .15}mm; left:0; height:.3mm; width:210mm; background:${dash.replace('%DIR%', '90deg')};"></div>`;
+  const dashV = x => `<div style="position:absolute; left:${x - .15}mm; top:0; width:.3mm; height:297mm; background:${dash.replace('%DIR%', '180deg')};"></div>`;
+  if (col === 0) cuts += dashV(TRIM.left);
+  if (col === 2) cuts += dashV(BW - TRIM.right - SHEET_DXS[2]);
+  if (row === 0) cuts += `<div style="position:absolute; top:${TRIM.top - .15}mm; left:0; height:.3mm; width:210mm; background:${dash.replace('%DIR%', '90deg')};"></div>`;
   SEAMS_X.forEach(sxm => { const x = sxm - SHEET_DXS[col]; if (x > 0 && x < 210) cuts += `<div style="position:absolute; left:${x - .15}mm; top:0; width:.3mm; height:297mm; background:${dash.replace('%DIR%', '180deg')};"></div>`; });
   const rulY = row === 0 ? 285 : 9;     // dentro il navy centrale (mai sopra la cornice)
   // righello di calibrazione: nelle due colonne di sinistra (nella terza colonna le caselle del percorso occupano tutto lo spazio libero)
