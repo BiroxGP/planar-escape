@@ -13,7 +13,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Ogni slide: un riquadro (box) nel 1080x1350 e il ritaglio della foto (frazioni 0..1: x0,y0,w,h) con lo stesso rapporto del riquadro.
 // I punti di interesse (pt) sono frazioni della FOTO INTERA.
-const SLIDES = [
+const SLIDES_IG = [
   { file: 'tv_1', title: ['36 PIANI.', 'UN SOLO PORTALE.'], sub: 'Planar Escape · gioco da tavolo cooperativo',
     box: { x: 40, y: 330, w: 1000, h: 702 }, crop: { x0: 0, y0: 0, w: 1, h: 1 }, labels: [], handleY: 1180, cta: false, hook: true },
   { file: 'tv_2', title: ['IL TABELLONE'], sub: '',
@@ -43,6 +43,14 @@ const SLIDES = [
     ], handleY: 1272, cta: true },
 ];
 
+// TikTok 9:16 (1080x1920): contenuto tra y~250 e y~1560 (fuori dalle fasce coperte dall'interfaccia)
+const SLIDES_TT = SLIDES_IG.map(sl => ({ ...sl, file: sl.file.replace('tv_', 'tt_'), H: 1920 }));
+Object.assign(SLIDES_TT[0], { hy: 400, box: { x: 40, y: 580, w: 1000, h: 702 }, subY: 1360, handleUnder: true, handleY: null });
+Object.assign(SLIDES_TT[1], { titleY: 290, box: { x: 40, y: 350, w: 1000, h: 963 }, handleY: 1540 });
+Object.assign(SLIDES_TT[2], { titleY: 290, box: { x: 120, y: 350, w: 840, h: 1008 }, handleY: 1560 });
+Object.assign(SLIDES_TT[3], { titleY: 290, box: { x: 50, y: 350, w: 440, h: 1010 }, sideY: 540, handleY: 1540 });
+const SLIDES = process.argv[4] === 'tt' ? SLIDES_TT : SLIDES_IG;
+
 const HTML = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Serif+4:ital,wght@1,500&display=swap" rel="stylesheet">
 </head><body><canvas id="c"></canvas><img id="f" src="${pathToFileURL(F).href}"></body></html>`;
@@ -58,12 +66,12 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8">
   for (const sl of SLIDES) {
     const b64 = await page.evaluate(async (sl) => {
       const img = document.getElementById('f'), c = document.getElementById('c');
-      const W = 1080, H = 1350; c.width = W; c.height = H;
+      const W = 1080, H = sl.H || 1350; c.width = W; c.height = H;
       const x = c.getContext('2d');
       const gold = '#e7c988', cream = '#fbf4e3';
       let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#151b3a'); g.addColorStop(1, '#070918'); x.fillStyle = g; x.fillRect(0, 0, W, H);
       const iw = img.naturalWidth, ih = img.naturalHeight, b = sl.box, cr = sl.crop;
-      const sx = cr.x0 * iw, sy = cr.y0 * ih, sw = cr.w * iw, sh = cr.h * ih;
+      const sx = cr.x0 * iw, sy = cr.y0 * ih, sw = cr.w * iw, sh = sw * b.h / b.w;
       x.save(); x.beginPath(); x.roundRect(b.x, b.y, b.w, b.h, 18); x.clip();
       x.imageSmoothingQuality = 'high';
       x.filter = 'brightness(1.04) contrast(1.08) saturate(1.12)';
@@ -74,11 +82,12 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8">
       const toC = ([fx, fy]) => [b.x + (fx * iw - sx) * sc, b.y + (fy * ih - sy) * sc];
       x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 12;
       if (sl.hook) {
-        x.fillStyle = cream; x.font = '700 84px Cinzel'; x.fillText(sl.title[0], W / 2, 150);
-        x.fillStyle = gold; x.fillText(sl.title[1], W / 2, 250);
-        x.fillStyle = '#efe4cb'; x.font = 'italic 500 38px "Source Serif 4"'; x.fillText(sl.sub, W / 2, 1100);
+        x.fillStyle = cream; x.font = '700 84px Cinzel'; x.fillText(sl.title[0], W / 2, sl.hy || 150);
+        x.fillStyle = gold; x.fillText(sl.title[1], W / 2, (sl.hy || 150) + 100);
+        x.fillStyle = '#efe4cb'; x.font = 'italic 500 38px "Source Serif 4"'; x.fillText(sl.sub, W / 2, sl.subY || 1100);
+        if (sl.handleUnder) { x.fillStyle = cream; x.font = '700 40px Cinzel'; x.fillText('@planar.escape', W / 2, sl.subY + 80); }
       } else {
-        x.fillStyle = gold; x.font = '700 ' + (sl.title[0].length > 20 ? 54 : 62) + 'px Cinzel'; x.fillText(sl.title[0], W / 2, 110);
+        x.fillStyle = gold; x.font = '700 ' + (sl.title[0].length > 20 ? 54 : 62) + 'px Cinzel'; x.fillText(sl.title[0], W / 2, sl.titleY || 110);
         if (sl.sub) { x.fillStyle = cream; x.font = '600 34px Cinzel'; x.fillText(sl.sub, W / 2, 1196 + (sl.file === 'tv_2' ? 0 : 0)); }
       }
       x.shadowBlur = 0; x.shadowColor = 'transparent';
@@ -99,12 +108,12 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8">
       if (sl.side) {
         x.textAlign = 'left'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 8;
         x.fillStyle = cream; x.font = '600 38px Cinzel';
-        let yy = 330;
+        let yy = sl.sideY || 330;
         sl.side.forEach(t => { if (t) { x.fillText(t, 530, yy); yy += 52; } else yy += 40; });
         x.shadowBlur = 0; x.shadowColor = 'transparent'; x.textAlign = 'center';
       }
       x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 10;
-      x.fillStyle = cream; x.font = '700 40px Cinzel'; x.fillText('@planar.escape', W / 2, sl.handleY);
+      x.fillStyle = cream; x.font = '700 40px Cinzel'; if (sl.handleY) x.fillText('@planar.escape', W / 2, sl.handleY);
       if (sl.cta) { x.fillStyle = gold; x.font = 'italic 500 34px "Source Serif 4"'; x.fillText('la demo giocabile è nel link in bio', W / 2, sl.handleY + 50); }
       return c.toDataURL('image/jpeg', 0.93).split(',')[1];
     }, sl);
