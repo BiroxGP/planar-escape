@@ -4,6 +4,7 @@
     { "source": "/s1", "destination": "/" },
     { "source": "/s2", "destination": "/" },
     { "source": "/s3", "destination": "/" },
-    { "source": "/s4", "destination": "/" }
+    { "source": "/s4", "destination": "/" },
+    { "source": "/s5", "destination": "/" }
   ]
 }
