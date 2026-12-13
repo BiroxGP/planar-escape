@@ -1,9 +1,9 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/s1", "destination": "/index.html" },
-    { "source": "/s2", "destination": "/index.html" },
-    { "source": "/s3", "destination": "/index.html" },
-    { "source": "/s4", "destination": "/index.html" }
+    { "source": "/s1", "destination": "/" },
+    { "source": "/s2", "destination": "/" },
+    { "source": "/s3", "destination": "/" },
+    { "source": "/s4", "destination": "/" }
   ]
 }
