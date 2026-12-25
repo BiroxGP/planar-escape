@@ -1,0 +1,102 @@
+// Carosello Instagram 4:5 (1080x1350) della partita a puntate giocata dai follower ("Salto I": Fucina -> Fuoco).
+// Usa le illustrazioni in assets/cards_raw. Uso: node render-social-salto.js [cartella_output]
+//   -> <output>/s1_1.jpg ... s1_7.jpg
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { chromium } = require('playwright');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'cards_final', 'social_salto1'));
+fs.mkdirSync(OUT, { recursive: true });
+const art = (n) => pathToFileURL(path.join(ROOT, 'assets', 'cards_raw', n + '.jpg')).href;
+
+// immagine che riempie un riquadro; pos = parte dell'illustrazione da tenere al centro
+const img = (n, style, pos = '50% 50%') => `<img src="${art(n)}" style="position:absolute;object-fit:cover;object-position:${pos};${style}">`;
+const full = (n, pos) => img(n, 'left:0;top:0;width:1080px;height:1350px', pos);
+const shade = (css) => `<div style="position:absolute;left:0;top:0;width:1080px;height:1350px;background:${css}"></div>`;
+const text = (top, html) => `<div class="t" style="top:${top}px">${html}</div>`;
+
+const hero = (n, x, y, name, motto) =>
+  img(n, `left:${x}px;top:${y}px;width:540px;height:600px`, '50% 8%') +
+  `<div style="position:absolute;left:${x}px;top:${y + 420}px;width:540px;height:180px;background:linear-gradient(transparent,rgba(5,6,16,.96) 70%)"></div>` +
+  `<div class="t" style="left:${x}px;width:540px;top:${y + 488}px"><div class="h" style="font-size:42px">${name}</div><div class="i" style="font-size:32px">${motto}</div></div>`;
+
+const SLIDES = [
+  // 1 - copertina
+  img('portale_gruppo', 'left:0;top:200px;width:1080px;height:900px', '34% 50%') +
+    shade('linear-gradient(#070918 14%,rgba(7,9,24,0) 30%,rgba(7,9,24,0) 62%,#070918 80%)') +
+    text(70, `<div class="k">PLANAR ESCAPE · SALTO I</div><div class="h" style="font-size:78px;margin-top:18px">QUATTRO EROI.<br><span class="g">UN SOLO PORTALE.</span></div>`) +
+    text(1070, `<div class="i" style="font-size:46px">Il loro destino è nelle tue mani.</div><div class="h" style="font-size:46px;margin-top:16px">SE CADONO, CADONO.</div>`),
+  // 2 - il party
+  text(34, `<div class="h g" style="font-size:66px">I PERDUTI</div>`) +
+    hero('guerriero', 0, 150, 'IL GUERRIERO', 'non arretra mai') +
+    hero('ladro', 540, 150, 'IL LADRO', 'vive nell’ombra') +
+    hero('mago', 0, 750, 'IL MAGO', 'custodisce un solo Dardo') +
+    hero('chierico', 540, 750, 'IL CHIERICO', 'è l’ultima luce'),
+  // 3 - la fucina
+  img('fucina_dei', 'left:0;top:0;width:1080px;height:860px', '58% 50%') +
+    shade('linear-gradient(rgba(7,9,24,0) 40%,#070918 63%)') +
+    img('o_spadafiamm', 'left:730px;top:300px;width:300px;height:447px;border:4px solid #e7c988;border-radius:18px;box-shadow:0 0 70px rgba(255,120,30,.75);transform:rotate(5deg)') +
+    text(830, `<div class="h g" style="font-size:66px">LA SPADA RINASCE</div>
+      <div class="i" style="font-size:38px;margin-top:24px">Il guardiano di ferro è caduto.<br>Nel fuoco degli dei, la lama del Guerriero<br>è stata temprata.</div>
+      <div class="m">4 DANNI A OGNI COLPO. PER SEMPRE.</div>`),
+  // 4 - il salto nel fuoco
+  img('fuoco', 'left:0;top:0;width:1080px;height:940px', '50% 50%') +
+    shade('linear-gradient(rgba(7,9,24,.75) 0%,rgba(7,9,24,0) 24%,rgba(7,9,24,0) 46%,#070918 70%)') +
+    text(70, `<div class="h" style="font-size:68px">IL PORTALE<br><span class="g">VI INGOIA</span></div>`) +
+    text(930, `<div class="i" style="font-size:40px">Riaprite gli occhi: cielo di cenere,<br>terra spaccata, fiumi di lava.<br>Il Guerriero regge. Gli altri no.</div>
+      <div class="m red">LADRO, MAGO E CHIERICO: −1 PUNTO VITA</div>`),
+  // 5 - il custode
+  img('el_custode', 'left:0;top:170px;width:1080px;height:1180px', '50% 0%') +
+    shade('linear-gradient(#070918 11%,rgba(7,9,24,0) 24%,rgba(7,9,24,0) 56%,rgba(7,9,24,.97) 76%)') +
+    text(64, `<div class="h" style="font-size:70px">IL CUSTODE<br><span class="g">SI DESTA</span></div>`) +
+    text(1030, `<div class="i" style="font-size:42px">Un colosso di pietra e brace si alza<br>davanti al passaggio. Nessuno va oltre.</div>
+      <div class="m red">NEMICO DI VALORE 3</div>`),
+  // 6 - la scelta
+  img('mago', 'left:0;top:0;width:1080px;height:675px', '50% 17%') +
+    img('guerriero', 'left:0;top:675px;width:1080px;height:675px', '50% 14%') +
+    `<div style="position:absolute;left:0;top:330px;width:1080px;height:345px;background:linear-gradient(transparent,rgba(7,9,24,.96) 45%)"></div>` +
+    `<div style="position:absolute;left:0;top:1005px;width:1080px;height:345px;background:linear-gradient(transparent,rgba(7,9,24,.96) 45%)"></div>` +
+    text(470, `<div class="h g" style="font-size:54px">A · SCATENA IL DARDO</div><div class="i" style="font-size:36px;margin-top:12px">Il colosso crolla. Ma il Dardo si spegne<br>fino al prossimo riposo.</div>`) +
+    text(1145, `<div class="h g" style="font-size:54px">B · FIDATI DELL’ACCIAIO</div><div class="i" style="font-size:36px;margin-top:12px">Il Dardo resta. Ma se il Custode regge,<br>le fiamme vi divorano tutti.</div>`) +
+    `<div style="position:absolute;left:0;top:672px;width:1080px;height:6px;background:#e7c988"></div>`,
+  // 7 - scegli
+  full('et_portale', '50% 50%') +
+    shade('radial-gradient(ellipse at 50% 48%,rgba(7,9,24,.35),rgba(7,9,24,.92) 82%)') +
+    text(250, `<div class="h" style="font-size:230px">A <span style="font-size:90px" class="g">o</span> B?</div>`) +
+    text(640, `<div class="h g" style="font-size:54px">SCEGLI NEI COMMENTI</div>
+      <div class="i" style="font-size:44px;margin-top:26px">Domani si tirano i dadi.<br>Quello che esce, resta.</div>`) +
+    text(1110, `<div class="h" style="font-size:42px">@planar.escape</div><div class="i g" style="font-size:36px;margin-top:14px">Salta anche tu: la demo gratuita è nel link in bio</div>`),
+];
+
+const page = (body) => `<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Source+Serif+4:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;width:1080px;height:1350px;overflow:hidden;position:relative;background:#070918;color:#fbf4e3;text-align:center}
+.t{position:absolute;left:0;width:1080px;text-shadow:0 3px 14px #000,0 0 30px rgba(0,0,0,.85)}
+.h{font:900 60px/1.14 Cinzel,serif}
+.i{font:italic 500 40px/1.3 'Source Serif 4',serif}
+.k{font:600 32px Cinzel,serif;color:#e7c988;letter-spacing:6px}
+.g{color:#e7c988}
+.m{display:inline-block;margin-top:30px;padding:14px 30px;border:3px solid #e7c988;border-radius:12px;background:rgba(7,9,24,.85);font:700 34px Cinzel,serif;color:#e7c988}
+.m.red{border-color:#ff7a45;color:#ffb08a}
+</style></head><body>${body}</body></html>`;
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ['--allow-file-access-from-files'] });
+  const p = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+  const tmp = path.join(__dirname, '_social_salto.html');
+  for (let i = 0; i < SLIDES.length; i++) {
+    fs.writeFileSync(tmp, page(SLIDES[i]));
+    await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
+    await p.evaluate(async () => {
+      await Promise.all(['900 60px Cinzel', '700 34px Cinzel', '600 32px Cinzel', 'italic 500 40px "Source Serif 4"'].map((f) => document.fonts.load(f)));
+      await document.fonts.ready;
+    });
+    await p.screenshot({ path: path.join(OUT, 's1_' + (i + 1) + '.jpg'), type: 'jpeg', quality: 93 });
+    console.log('OK s1_' + (i + 1));
+  }
+  await browser.close();
+  fs.unlinkSync(tmp);
+})();
