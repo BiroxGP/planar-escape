@@ -24,6 +24,10 @@ const hero = (n, x, y, name, motto) =>
 
 const BIO = 'Salta anche tu: la demo gratuita è nel link in bio';
 
+const choice = (y, letter, title, desc) =>
+  `<div style="position:absolute;left:400px;top:${y}px;width:680px;height:450px;display:flex;flex-direction:column;justify-content:center;align-items:center">
+    <div class="h g" style="font-size:46px">${letter} · ${title}</div><div class="i" style="font-size:36px;margin-top:22px">${desc}</div></div>`;
+
 const SLIDES = [
   // 1 - copertina
   img('portale_gruppo', 'left:0;top:200px;width:1080px;height:900px', '34% 50%') +
@@ -41,7 +45,7 @@ const SLIDES = [
     shade('linear-gradient(rgba(7,9,24,0) 40%,#070918 63%)') +
     img('o_spadafiamm', 'left:730px;top:300px;width:300px;height:447px;border:4px solid #e7c988;border-radius:18px;box-shadow:0 0 70px rgba(255,120,30,.75);transform:rotate(5deg)') +
     text(830, `<div class="h g" style="font-size:66px">LA SPADA RINASCE</div>
-      <div class="i" style="font-size:38px;margin-top:24px">Il guardiano di ferro è caduto.<br>Nel fuoco degli dei, la lama del Guerriero<br>è stata temprata.</div>
+      <div class="i" style="font-size:38px;margin-top:24px">Il guardiano di ferro è caduto, a caro prezzo.<br>Nel fuoco degli dei, la lama del Guerriero<br>è stata temprata.</div>
       <div class="m">4 DANNI A OGNI COLPO. PER SEMPRE.</div>`),
   // 4 - il salto nel fuoco
   img('fuoco', 'left:0;top:0;width:1080px;height:940px', '50% 50%') +
@@ -55,18 +59,19 @@ const SLIDES = [
     text(64, `<div class="h" style="font-size:70px">IL CUSTODE<br><span class="g">SI DESTA</span></div>`) +
     text(1030, `<div class="i" style="font-size:42px">Un colosso di pietra e brace si alza<br>davanti al passaggio. Nessuno va oltre.</div>
       <div class="m red">NEMICO DI VALORE 3</div>`),
-  // 6 - la scelta
-  img('mago', 'left:0;top:0;width:1080px;height:675px', '50% 17%') +
-    img('guerriero', 'left:0;top:675px;width:1080px;height:675px', '50% 14%') +
-    `<div style="position:absolute;left:0;top:330px;width:1080px;height:345px;background:linear-gradient(transparent,rgba(7,9,24,.96) 45%)"></div>` +
-    `<div style="position:absolute;left:0;top:1005px;width:1080px;height:345px;background:linear-gradient(transparent,rgba(7,9,24,.96) 45%)"></div>` +
-    text(470, `<div class="h g" style="font-size:54px">A · SCATENA IL DARDO</div><div class="i" style="font-size:36px;margin-top:12px">Il colosso crolla. Ma il Dardo si spegne<br>fino al prossimo riposo.</div>`) +
-    text(1145, `<div class="h g" style="font-size:54px">B · FIDATI DELL’ACCIAIO</div><div class="i" style="font-size:36px;margin-top:12px">Il Dardo resta. Ma se il Custode regge,<br>le fiamme vi divorano tutti.</div>`) +
-    `<div style="position:absolute;left:0;top:672px;width:1080px;height:6px;background:#e7c988"></div>`,
+  // 6 - la scelta (tre fasce: illustrazione a sinistra, testo a destra)
+  img('mago', 'left:0;top:0;width:400px;height:450px', '50% 10%') +
+    img('guerriero', 'left:0;top:450px;width:400px;height:450px', '50% 10%') +
+    img('ladro', 'left:0;top:900px;width:200px;height:450px', '50% 0%') +
+    img('chierico', 'left:200px;top:900px;width:200px;height:450px', '50% 0%') +
+    choice(0, 'A', 'SCATENA<br>IL DARDO', 'Il colosso crolla subito.<br>Ma il Dardo si spegne<br>fino al prossimo riposo.') +
+    choice(450, 'B', 'FIDATI<br>DELL’ACCIAIO', 'Tutti addosso al Custode.<br>Il Dardo resta, ma il Mago<br>resta a 1 Punto Vita.') +
+    choice(900, 'C', 'OMBRA<br>E LUCE', 'Il Ladro colpisce dall’ombra.<br>Il Chierico cura il Mago: +2.<br>Ma la cura si consuma.') +
+    [450, 900].map((y) => `<div style="position:absolute;left:0;top:${y - 3}px;width:1080px;height:6px;background:#e7c988"></div>`).join(''),
   // 7 - scegli
   full('et_portale', '50% 50%') +
     shade('radial-gradient(ellipse at 50% 48%,rgba(7,9,24,.35),rgba(7,9,24,.92) 82%)') +
-    text(250, `<div class="h" style="font-size:230px">A <span style="font-size:90px" class="g">o</span> B?</div>`) +
+    text(250, `<div class="h" style="font-size:170px">A, B <span style="font-size:80px" class="g">o</span> C?</div>`) +
     text(640, `<div class="h g" style="font-size:54px">SCEGLI NEI COMMENTI</div>
       <div class="i" style="font-size:44px;margin-top:26px">Domani si tirano i dadi.<br>Quello che esce, resta.</div>`) +
     text(1110, `<div class="h" style="font-size:42px">@planar.escape</div><div class="i g" style="font-size:36px;margin-top:14px">${BIO}</div>`),
